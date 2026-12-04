@@ -28,12 +28,14 @@ UNITS = {"perros_vacunados": "Perros vacunados", "gatos_vacunados": "Gatos vacun
 
 @st.cache_data(ttl=120, show_spinner="Consultando fuentes…")
 def fetch(path, params):
+    """Consulta FastAPI. La caché reutiliza respuestas idénticas por 120 segundos."""
     response = requests.get(API + path, params=params, timeout=20)
     response.raise_for_status()
     return response.json()
 
 
 def api(path, **params):
+    """Muestra un error entendible si la consulta a FastAPI falla."""
     try:
         return fetch(path, params)
     except (requests.RequestException, ValueError):
@@ -42,10 +44,12 @@ def api(path, **params):
 
 
 def table(rows, key):
+    """Muestra las filas filtradas y genera un CSV con las mismas columnas."""
     if not rows:
         st.info("No hay registros de actividad en la muestra para este filtro.")
         return
     frame = pd.DataFrame(rows)
+    # Los nombres se adaptan al lector y cada fila conserva la fuente y su unidad.
     visible = frame.reindex(columns=[
         "territorio", "municipio", "periodo", "especie", "valor", "unidad", "estado", "alcance", "fuente", "nota"
     ]).copy()
@@ -63,6 +67,7 @@ def table(rows, key):
 
 
 def graph(fig, height):
+    """Ajusta la altura y los márgenes de las gráficas de comparación."""
     fig.update_layout(
         height=height, margin=dict(l=10, r=15, t=15, b=18),
         showlegend=False,
@@ -71,6 +76,7 @@ def graph(fig, height):
 
 
 st.set_page_config(page_title="Salud Animal México", layout="wide")
+# El CSS define la apariencia. El cálculo de los indicadores se hace en Python.
 st.markdown("""
 <style>
 .stApp, [data-testid="stHeader"] {background:#111e30;color:#f8f2e7;}
@@ -103,6 +109,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 if view == "Metodología y fuentes":
+    # Esta vista reúne las métricas históricas y las fuentes de alcance nacional.
     st.header(view)
     st.markdown(
         "El año corresponde al periodo de referencia de la fuente. Los acumulados multianuales "
@@ -124,11 +131,13 @@ BLUE, GOLD = "#315f90", "#a4773b"
 
 
 def title(label, subtitle):
+    """Dibuja el encabezado de una tarjeta del dashboard."""
     st.markdown(f'<div class="report-card"><h3>{label}</h3><p>{subtitle}</p></div>',
                 unsafe_allow_html=True)
 
 
 def overview_chart(fig, height=300):
+    """Aplica la paleta clara de las tarjetas a Plotly."""
     fig.update_layout(
         template="plotly_white", height=height, paper_bgcolor="#faf6ee", plot_bgcolor="#faf6ee",
         font_color="#203750", margin=dict(l=10, r=10, t=12, b=12),
@@ -136,6 +145,7 @@ def overview_chart(fig, height=300):
     st.plotly_chart(fig, theme=None, config={"displayModeBar": False})
 
 
+# La API entrega un conjunto por servicio. Streamlit usa ambos para las tarjetas.
 data = {label: api("/observaciones", servicio=code) for label, code in SERVICES.items()}
 catalog = api("/entidades", servicio=next(iter(SERVICES.values())))
 names = {item["cve_ent"]: item["entidad"] for item in catalog}
@@ -148,19 +158,23 @@ service = filters[2].selectbox("Servicio para el mapa y el detalle", list(SERVIC
 
 
 def species_matches(row):
+    # Un registro mixto queda en su propia categoría, sin repartirlo entre especies.
     return species == "Todas" or row["especie"] == species
 
 
+# Las tarjetas y gráficas comparten el mismo filtro de año y especie.
 filtered = {
     label: [row for row in records if species_matches(row)
             and (year == "Todos los años" or row["anio_referencia"] == year)]
     for label, records in data.items()
 }
 rows = filtered[service]
+# Se parte del catálogo completo para incluir entidades con cero registros del filtro.
 frame = pd.DataFrame([{
     "clave": key, "Entidad": label,
     "Registros": sum(row["cve_ent"] == key for row in rows),
 } for key, label in names.items()])
+# Estos totales cuentan filas publicadas y claves únicas, con independencia de la unidad de cada fila.
 stats = [
     ("Registros de esterilización", len(filtered["Esterilización"])),
     ("Registros de vacunación", len(filtered["Vacunación antirrábica"])),
@@ -187,6 +201,8 @@ key = st.selectbox("Entidad para destacar y consultar", list(names), index=list(
 selected = [row for row in rows if row["cve_ent"] == key]
 map_column, trend_column, species_column = st.columns([1.3, 1.15, .9])
 with map_column.container(key="report_map"):
+    # Cada capa del mapa representa ausencia de registros, cantidad registrada o selección.
+    # La clave de INEGI relaciona cada polígono con su fila en el catálogo.
     title("Registros por entidad", "Gris · sin registro. Dorado · entidad seleccionada.")
     geography = api("/mapa")
     fig = go.Figure()
@@ -205,6 +221,7 @@ with map_column.container(key="report_map"):
     overview_chart(fig)
 
 with trend_column.container(key="report_trend"):
+    # Agrupa filas por año de referencia y servicio para mostrar disponibilidad histórica.
     title("Registros por año", "Ambos servicios · años con registros en el filtro")
     trend = pd.DataFrame([
         {"Año": str(row["anio_referencia"]), "Servicio": label}
@@ -220,6 +237,7 @@ with trend_column.container(key="report_trend"):
         overview_chart(fig)
 
 with species_column.container(key="report_species"):
+    # La dona usa la cantidad de registros como base de cada proporción.
     title("Especie reportada", "Distribución de registros del servicio seleccionado")
     species_counts = pd.Series([SPECIES.get(row["especie"], row["especie"]) for row in rows],
                                dtype=str).value_counts().rename_axis("Especie").reset_index(name="Registros")
@@ -253,6 +271,7 @@ with summary_column.container(key="report_summary"):
     )
 
 st.subheader("Registros y fuentes")
+# El filtro municipal delimita la tabla y su descarga dentro de la entidad elegida.
 localities = sorted({row["municipio"] for row in selected if row.get("municipio")})
 if localities:
     municipality = st.selectbox("Municipio en los registros del filtro", ["Todos", *localities])

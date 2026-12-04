@@ -20,6 +20,7 @@ Service = Literal["vacunacion_antirrabica", "esterilizacion"]
 
 
 class Escenario(BaseModel):
+    # Pydantic valida los supuestos antes de calcular la capacidad de campaña.
     servicio: Service
     jornadas: int = Field(ge=0, le=365)
     capacidad_por_jornada: int = Field(ge=0, le=100000)
@@ -32,12 +33,15 @@ class BaseNacional(DeclarativeBase):
 
 
 class Entidad(BaseNacional):
+    # La clave INEGI de dos caracteres une el mapa, el catálogo y los registros.
+    # SQLAlchemy conserva los indicadores y observaciones como JSON por entidad.
     __tablename__ = "entidades_nacionales"
     clave: Mapped[str] = mapped_column(String(2), primary_key=True)
     datos: Mapped[dict] = mapped_column(JSON)
 
 
 def anio_del_registro(periodo: str) -> int | None:
+    """Extrae un año inequívoco de la descripción original del periodo."""
     years = set(re.findall(r"\b20[0-9]{2}\b", periodo))
     if len(years) == 1 and not periodo.startswith("acumulado desde"):
         return int(next(iter(years)))
@@ -45,6 +49,7 @@ def anio_del_registro(periodo: str) -> int | None:
 
 
 def filtrar_registros(rows, servicio: Service, anio: int | None):
+    """Aplica el mismo criterio de servicio y año en catálogo y detalle."""
     return [
         row for row in rows
         if row["servicio"] == servicio and (anio is None or row["anio_referencia"] == anio)
@@ -52,6 +57,8 @@ def filtrar_registros(rows, servicio: Service, anio: int | None):
 
 
 def cargar_observaciones(output):
+    """Combina el inventario general con los registros del almacén municipal."""
+    # Leemos las claves como texto para conservar sus ceros iniciales.
     base = pd.read_csv(
         output / "investigacion-final-conteos.csv", dtype={"cve_ent": str}, keep_default_na=False
     ).to_dict("records")
@@ -68,6 +75,7 @@ def cargar_observaciones(output):
             raise ValueError(f"Claves municipales incompatibles con {path.parent.name}")
         municipal.extend(rows.to_dict("records"))
     municipal_sources = {identity(row) for row in municipal}
+    # Si ambos archivos identifican la misma observación, prevalece la fila municipal.
     all_rows = [row for row in base if identity(row) not in municipal_sources] + municipal
     return [{
         **row, "anio_referencia": anio_del_registro(row["periodo"]),
@@ -76,10 +84,12 @@ def cargar_observaciones(output):
 
 @asynccontextmanager
 async def lifespan(app):
+    """Prepara el catálogo, el mapa y la conexión al iniciar FastAPI."""
     output = ROOT / "outputs"
     historical = pd.read_csv(output / "piloto-indicadores-nacionales.csv", dtype={"cve_ent": str})
     observations = cargar_observaciones(output)
     model = joblib.load(ROOT / "work/perfiles-nacionales.joblib")
+    # El modelo ya entrenado asigna perfiles a los indicadores históricos.
     historical["perfil"] = model.predict(historical[FEATURES]) + 1
     app.state.geometry = json.loads((ROOT / "work/inegi-entidades.geojson").read_bytes())
     app.state.metrics = json.loads((output / "evaluacion-perfiles-nacionales.json").read_bytes())
@@ -92,15 +102,18 @@ async def lifespan(app):
         for service in ("vacunacion_antirrabica", "esterilizacion")
     }
     keys = {feature["properties"]["cvegeo"] for feature in app.state.geometry["features"]}
+    # Una clave ausente rompería el vínculo entre el mapa y los datos de la entidad.
     if keys != set(historical.cve_ent) or len(keys) != 32:
         raise ValueError("Las claves del Marco Geoestadístico no coinciden con los datos")
     engine = create_engine(
+        # DATABASE_URL selecciona PostgreSQL en EC2. El valor local usa SQLite.
         os.environ.get("DATABASE_URL", "sqlite:///" + (ROOT / "work/panel-nacional.db").as_posix()),
         pool_pre_ping=True,
     )
     try:
         BaseNacional.metadata.create_all(engine)
         with Session(engine) as session, session.begin():
+            # Se actualiza una entidad por clave en una sola transacción.
             for key, group in historical.groupby("cve_ent"):
                 history = group.sort_values("anio").to_dict("records")
                 session.merge(Entidad(clave=key, datos={
@@ -123,6 +136,7 @@ app = FastAPI(title="Salud Animal México", lifespan=lifespan)
 
 @app.get("/salud")
 def salud(request: Request):
+    """Comprueba la disponibilidad de la API y su conexión a la base."""
     with Session(request.app.state.engine) as session:
         session.execute(text("SELECT 1"))
     return {"estado": "operativo", "motor": request.app.state.engine.dialect.name}
@@ -130,6 +144,7 @@ def salud(request: Request):
 
 @app.get("/entidades")
 def entidades(request: Request, servicio: Service, anio: int | None = Query(None, ge=2000, le=2100)):
+    """Devuelve el catálogo y la cantidad de registros en cada entidad."""
     with Session(request.app.state.engine) as session:
         return [
             {
@@ -146,6 +161,7 @@ def detalle(
     request: Request, servicio: Service, clave: str = Path(pattern=r"^[0-9]{2}$"),
     anio: int | None = Query(None, ge=2000, le=2100),
 ):
+    """Consulta una entidad válida y filtra sus observaciones publicadas."""
     with Session(request.app.state.engine) as session:
         row = session.get(Entidad, clave)
         if row is None:
@@ -155,11 +171,13 @@ def detalle(
 
 @app.get("/anios")
 def anios(request: Request, servicio: Service):
+    """Lista los años identificados en los registros de un servicio."""
     return request.app.state.years[servicio]
 
 
 @app.get("/observaciones")
 def observaciones(request: Request, servicio: Service):
+    """Devuelve registros estatales y municipales para construir el tablero."""
     with Session(request.app.state.engine) as session:
         return [
             observation
@@ -170,21 +188,26 @@ def observaciones(request: Request, servicio: Service):
 
 @app.get("/mapa")
 def mapa(request: Request):
+    """Entrega los límites estatales simplificados en formato GeoJSON."""
     return request.app.state.geometry
 
 
 @app.get("/perfiles")
 def perfiles(request: Request):
+    """Expone las métricas del entrenamiento y de la evaluación histórica."""
     return request.app.state.metrics
 
 
 @app.get("/registros-nacionales")
 def registros_nacionales(request: Request):
+    """Devuelve registros sin clave de entidad para su consulta por separado."""
     return request.app.state.national
 
 
 @app.post("/escenarios")
 def calcular(inputs: Escenario):
+    """Estima capacidad bajo los supuestos proporcionados por el usuario."""
+    # Los servicios posibles quedan limitados por las jornadas y los insumos.
     capacidad = inputs.jornadas * inputs.capacidad_por_jornada
     posible = min(capacidad, inputs.insumos_disponibles)
     return {

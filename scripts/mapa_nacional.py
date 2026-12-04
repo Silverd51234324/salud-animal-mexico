@@ -11,6 +11,8 @@ def main():
     raw = json.loads((WORK / "inegi-entidades-original.geojson").read_bytes())
     features = []
     for source in raw["features"]:
+        # Se reducen los vértices para que el navegador descargue un mapa más ligero.
+        # La simplificación preserva la topología de cada geometría.
         geometry = shape(source["geometry"]).simplify(0.008, preserve_topology=True)
         if geometry.is_empty:
             raise ValueError("Geometría vacía tras simplificar")
