@@ -1,0 +1,59 @@
+cvegeo,municipio,registros_vacunacion,registros_esterilizacion,estado,fuente_de_revision
+32001,Apozol,0,0,sin_registro_verificado,
+32002,Apulco,0,0,sin_registro_verificado,
+32003,Atolinga,0,0,sin_registro_verificado,
+32004,Benito Juárez,0,0,sin_registro_verificado,
+32005,Calera,0,0,sin_registro_verificado,
+32006,Cañitas de Felipe Pescador,0,0,sin_registro_verificado,
+32007,Concepción del Oro,0,0,sin_registro_verificado,
+32008,Cuauhtémoc,0,1,con_registro,https://www.zacatecas.gob.mx/esteriliza-secretaria-de-salud-mascotas-en-cuauhtemoc-tabasco-nochistlan-y-guadalupe/
+32009,Chalchihuites,0,0,sin_registro_verificado,
+32010,Fresnillo,1,2,con_registro,https://www.zacatecas.gob.mx/realiza-secretaria-de-salud-esterilizaciones-caninas-y-felinas-en-luis-moya-fresnillo-y-jerez/ | https://beta.ntrzacatecas.com/2025/11/campana-de-esterilizacion-da-mejores-resultado-que-en-2024/ | https://b15.com.mx/noticias/fresnillo/tras-caso-de-rabia-en-zacatecas-refuerzan-vacunacion-de-perros-y-gatos-en-fresnillo/
+32011,Trinidad García de la Cadena,0,0,sin_registro_verificado,
+32012,Genaro Codina,0,0,sin_registro_verificado,
+32013,General Enrique Estrada,0,0,sin_registro_verificado,
+32014,General Francisco R. Murguía,0,0,sin_registro_verificado,
+32015,El Plateado de Joaquín Amaro,0,0,sin_registro_verificado,
+32016,General Pánfilo Natera,0,0,sin_registro_verificado,
+32017,Guadalupe,1,2,con_registro,https://www.zacatecas.gob.mx/esteriliza-secretaria-de-salud-mascotas-en-cuauhtemoc-tabasco-nochistlan-y-guadalupe/ | https://www.zacatecas.gob.mx/realiza-secretaria-de-salud-esterilizaciones-caninas-y-felinas-en-jerez-jimenez-del-teul-y-guadalupe/ | https://ljz.mx/18/04/2015/realizara-ayuntamiento-de-guadalupe-jornada-masiva-de-esterilizacion/
+32018,Huanusco,0,0,sin_registro_verificado,
+32019,Jalpa,0,0,sin_registro_verificado,
+32020,Jerez,0,2,con_registro,https://www.zacatecas.gob.mx/realiza-secretaria-de-salud-esterilizaciones-caninas-y-felinas-en-luis-moya-fresnillo-y-jerez/ | https://www.zacatecas.gob.mx/realiza-secretaria-de-salud-esterilizaciones-caninas-y-felinas-en-jerez-jimenez-del-teul-y-guadalupe/
+32021,Jiménez del Teul,0,1,con_registro,https://www.zacatecas.gob.mx/realiza-secretaria-de-salud-esterilizaciones-caninas-y-felinas-en-jerez-jimenez-del-teul-y-guadalupe/
+32022,Juan Aldama,0,0,sin_registro_verificado,
+32023,Juchipila,0,0,sin_registro_verificado,
+32024,Loreto,0,0,sin_registro_verificado,
+32025,Luis Moya,0,1,con_registro,https://www.zacatecas.gob.mx/realiza-secretaria-de-salud-esterilizaciones-caninas-y-felinas-en-luis-moya-fresnillo-y-jerez/
+32026,Mazapil,0,0,sin_registro_verificado,
+32027,Melchor Ocampo,0,0,sin_registro_verificado,
+32028,Mezquital del Oro,0,0,sin_registro_verificado,
+32029,Miguel Auza,0,0,sin_registro_verificado,
+32030,Momax,0,0,sin_registro_verificado,
+32031,Monte Escobedo,0,0,sin_registro_verificado,
+32032,Morelos,0,0,sin_registro_verificado,
+32033,Moyahua de Estrada,0,0,sin_registro_verificado,
+32034,Nochistlán de Mejía,0,1,con_registro,https://www.zacatecas.gob.mx/esteriliza-secretaria-de-salud-mascotas-en-cuauhtemoc-tabasco-nochistlan-y-guadalupe/
+32035,Noria de Ángeles,0,0,sin_registro_verificado,
+32036,Ojocaliente,0,0,sin_registro_verificado,
+32037,Pánuco,0,0,sin_registro_verificado,
+32038,Pinos,0,0,sin_registro_verificado,
+32039,Río Grande,0,0,sin_registro_verificado,
+32040,Sain Alto,0,0,sin_registro_verificado,
+32041,El Salvador,0,0,sin_registro_verificado,
+32042,Sombrerete,0,0,sin_registro_verificado,
+32043,Susticacán,0,0,sin_registro_verificado,
+32044,Tabasco,0,1,con_registro,https://www.zacatecas.gob.mx/esteriliza-secretaria-de-salud-mascotas-en-cuauhtemoc-tabasco-nochistlan-y-guadalupe/
+32045,Tepechitlán,0,0,sin_registro_verificado,
+32046,Tepetongo,0,0,sin_registro_verificado,
+32047,Teúl de González Ortega,0,0,sin_registro_verificado,
+32048,Tlaltenango de Sánchez Román,0,0,sin_registro_verificado,
+32049,Valparaíso,0,1,con_registro,https://beta.ntrzacatecas.com/2025/11/campana-de-esterilizacion-da-mejores-resultado-que-en-2024/
+32050,Vetagrande,0,0,sin_registro_verificado,
+32051,Villa de Cos,0,0,sin_registro_verificado,
+32052,Villa García,0,0,sin_registro_verificado,
+32053,Villa González Ortega,0,0,sin_registro_verificado,
+32054,Villa Hidalgo,0,0,sin_registro_verificado,
+32055,Villanueva,0,0,sin_registro_verificado,
+32056,Zacatecas,1,0,con_registro,https://expresszacatecas.com/sociedad/nutrida-participacion-de-los-derechos-de-los-perros
+32057,Trancoso,0,0,sin_registro_verificado,
+32058,Santa María de la Paz,0,0,sin_registro_verificado,

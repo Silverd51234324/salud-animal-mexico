@@ -1,0 +1,4 @@
+cve_ent,cvegeo,municipio,periodo,alcance,servicio,especie,unidad,valor,estado,fuente,nota
+20,,,8 al 12 de abril de 2024,sede sin municipio confirmado,esterilizacion,canina_y_felina,procedimientos,23,efectuado,https://veterinaria.uabjo.mx/media/9/2024/12/Informe_2023_2024_compressed.pdf#page=36,Preparatoria Anáhuac-Oaxaca. El informe no identifica municipio y las referencias de ubicación divergen.
+20,,,2023–2024,intermunicipal,esterilizacion,canina_y_felina,procedimientos,356,efectuado,https://veterinaria.uabjo.mx/media/9/2024/12/Informe_2023_2024_compressed.pdf#page=36,Total del informe para diez jornadas. Se solapa con las filas de las jornadas.
+20,,,corte al 18 de agosto de 2023,estatal,esterilizacion,canina_y_felina,procedimientos,3456,efectuado,https://www.oaxaca.gob.mx/comunicacion/veterinarios-zootecnistas-desempenan-un-trabajo-crucial-en-la-salud-publica-sso/,Acumulado de las seis jurisdicciones sanitarias.

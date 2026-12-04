@@ -1,26 +1,49 @@
-# Planeación municipal de campañas caninas en Puebla
+# Salud Animal México
 
-Prototipo local para Explorar Puebla, Comparar municipios y Planear una campaña. El inventario y el diagnóstico de fuentes están en `outputs/diagnostico-fase-1.md`.
+Observatorio nacional de registros públicos de vacunación antirrábica y esterilización de perros y gatos. El nombre previsto del repositorio en GitHub es `salud-animal-mexico`.
 
-## Reproducir el análisis local
+## Aplicación nacional en Windows
 
-Con Python 3.10 o superior desde la raíz, crea un entorno virtual, instala `requirements.txt` y descarga los originales de INEGI. En PowerShell:
+Para una instalación nueva, ejecuta estos comandos desde la raíz del repositorio en PowerShell. El modelo y el mapa se generan dentro de `work/`.
 
 ```powershell
-python -m venv .venv
+py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-New-Item -ItemType Directory -Force work,outputs | Out-Null
-.\.venv\Scripts\python.exe -c "from urllib.request import urlretrieve; urlretrieve('https://gaia.inegi.org.mx/wscatgeo/v2/mgem/21', 'work/inegi-municipios.json'); urlretrieve('https://gaia.inegi.org.mx/wscatgeo/v2/geo/mgem/21', 'work/inegi-geometria.json')"
-.\.venv\Scripts\python.exe scripts/extraccion_inegi.py
-.\.venv\Scripts\python.exe scripts/contexto_territorial.py
-.\.venv\Scripts\python.exe scripts/modelo_territorial.py
+New-Item -ItemType Directory -Force work | Out-Null
+.\.venv\Scripts\python.exe scripts/modelo_nacional.py
+.\.venv\Scripts\python.exe -c "from urllib.request import urlretrieve; urlretrieve('https://gaia.inegi.org.mx/wscatgeo/v2/geo/mgee', 'work/inegi-entidades-original.geojson')"
+.\.venv\Scripts\python.exe scripts/mapa_nacional.py
 ```
 
-## Bitácora técnica
+Abre dos terminales desde la raíz, una para cada comando.
 
-- Entendimiento del problema. Se distinguen conteos observados, perfiles, indicadores indirectos y supuestos del usuario.
-- Entendimiento de datos. Se cruzaron 217 municipios entre catálogo y geometrías. Tras revisar los catálogos estatales, la serie comparable por especie, servicio, municipio y periodo sigue sin verificarse. Las jornadas aisladas se conservan con su unidad y procedencia.
-- Preparación. Área aproximada en UTM 14N y densidad humana con población de 2020. Existe colindancia cuando dos geometrías comparten más de un metro de frontera. El análisis considera solo municipios poblanos y no mide conectividad vial.
-- Modelado. K-means minimiza la suma de distancias euclidianas cuadradas de cada municipio a su centro asignado. Aplica log(1+x) y estandarización a población, densidad humana y número de vecinos. El ajuste de cada transformación se realiza dentro de cada partición de entrenamiento.
-- Evaluación. Se comparan 2 a 6 grupos en cuatro repeticiones de cinco particiones. La configuración de dos grupos sirve de referencia. Se registran Silueta, Davies-Bouldin y estabilidad ARI entre particiones. Se selecciona la mayor Silueta entre configuraciones con todos los grupos presentes y al menos dos municipios por grupo de validación. La evaluación aleatoria mide separación y estabilidad dentro del marco de Puebla. Una evaluación espacial por regiones queda pendiente.
-- Despliegue pendiente. Faltan carga relacional, S3, FastAPI, Streamlit, servicio remoto y comprobación pública.
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api_nacional:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run panel_nacional.py --server.address 127.0.0.1 --server.port 8501
+```
+
+El panel está en http://127.0.0.1:8501 y la documentación interactiva de la API en http://127.0.0.1:8000/docs. SQLite es el motor local por defecto. El conector PostgreSQL usa `DATABASE_URL` y el esquema nacional tiene su propia tabla de entidades.
+
+El mapa utiliza una copia simplificada para visualización. El original de INEGI se conserva para cualquier análisis espacial posterior.
+
+El almacén municipal se organiza por clave de entidad en `outputs/almacen-municipal/`. En la clave 21, `fuentes-originales/` conserva los registros, el catálogo y la documentación de respaldo de Puebla. Las descargas locales correspondientes están en `work/fuentes-locales/21/`.
+
+La API integra `outputs/investigacion-final-conteos.csv` con los archivos `registros.csv` del almacén municipal. El dashboard muestra la disponibilidad de registros por entidad, año, servicio y especie, con una tabla descargable que conserva la unidad, el periodo y la fuente. Los acumulados que abarcan varios años y los registros sin año inequívoco se incluyen en **Todos los años**. Los puntajes históricos mantienen su propia tabla por tratarse de otra unidad de medida. El simulador sigue disponible por API para la evidencia técnica de la rúbrica.
+
+El modelo K-means se ajusta con dos puntajes publicados en 2018. Selecciona entre 2, 3 y 4 grupos mediante 24 particiones de 2018. Emplea Silueta y ARI de estabilidad, y usa 2 grupos como referencia. Evalúa la asignación en 2019, para las mismas entidades en otro año. Esto mide separación y estabilidad histórica en el catálogo nacional. Los grupos describen puntajes del programa. Los conteos de actividad y la simulación se consultan por separado. La evaluación se guarda en `outputs/evaluacion-perfiles-nacionales.json`.
+
+## Verificación local
+
+Con la API y el panel iniciados, en una tercera terminal ejecuta:
+
+```powershell
+Invoke-RestMethod 'http://127.0.0.1:8000/salud'
+(Invoke-RestMethod 'http://127.0.0.1:8000/mapa').features.Count
+(Invoke-RestMethod 'http://127.0.0.1:8000/indicadores/21?servicio=esterilizacion').observaciones.Count
+Invoke-RestMethod 'http://127.0.0.1:8501/_stcore/health'
+```
+
+La API debe indicar estado operativo, el mapa debe devolver 32 entidades y la consulta de Puebla debe devolver registros. Streamlit debe responder `ok`. En el navegador, selecciona un año y una especie, cambia la entidad y descarga el CSV desde la tabla de registros.

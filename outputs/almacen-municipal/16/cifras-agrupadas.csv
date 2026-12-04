@@ -1,0 +1,17 @@
+cve_ent,cvegeo,municipio,periodo,alcance,servicio,especie,unidad,valor,estado,fuente,nota
+16,16112,Zitácuaro,2017–2022,municipal,esterilizacion,canina,procedimientos,1444,efectuado,https://cedhmichoacan.org/images/PDF/informes_especiales/Informe_de_Centros_de_Atencion_Animal.pdf,
+16,16112,Zitácuaro,últimos cinco años según el informe,municipal,vacunacion_antirrabica,canina_y_felina,dosis,23020,efectuado,https://cedhmichoacan.org/images/PDF/informes_especiales/Informe_de_Centros_de_Atencion_Animal.pdf,
+16,16014,Coahuayana,periodo no informado,municipal,esterilizacion,canina,procedimientos,4,efectuado,https://cedhmichoacan.org/images/PDF/informes_especiales/Informe_de_Centros_de_Atencion_Animal.pdf,
+16,16014,Coahuayana,periodo no informado,municipal,esterilizacion,felina,procedimientos,2,efectuado,https://cedhmichoacan.org/images/PDF/informes_especiales/Informe_de_Centros_de_Atencion_Animal.pdf,
+16,16045,Jiquilpan,periodo no informado,municipal,esterilizacion,canina,procedimientos,50,efectuado,https://cedhmichoacan.org/images/PDF/informes_especiales/Informe_de_Centros_de_Atencion_Animal.pdf,
+16,16045,Jiquilpan,periodo no informado,municipal,esterilizacion,felina,procedimientos,50,efectuado,https://cedhmichoacan.org/images/PDF/informes_especiales/Informe_de_Centros_de_Atencion_Animal.pdf,
+16,16107,Zacapu,periodo no informado,municipal,esterilizacion,sin_desglose,procedimientos,5425,efectuado,https://cedhmichoacan.org/images/PDF/informes_especiales/Informe_de_Centros_de_Atencion_Animal.pdf,"Declaración municipal sin expediente, según la CEDH."
+16,,,junio de 2025,intermunicipal,esterilizacion,canina_y_felina,procedimientos,130,efectuado,https://salud.michoacan.gob.mx/ssm-lleva-jornadas-de-esterilizacion-a-comunidades-indigenas/,Total de Caltzontzin (Uruapan) y Tomendán (Taretan) sin desglose por sede.
+16,,,enero a diciembre de 2023,estatal,vacunacion_antirrabica,canina_y_felina,animales vacunados,391257,efectuado,https://salud.michoacan.gob.mx/ssm-vacuno-contra-la-rabia-a-mas-de-391-mil-mascotas/,
+16,,,enero a diciembre de 2023,estatal,esterilizacion,canina_y_felina,procedimientos,15730,efectuado,https://salud.michoacan.gob.mx/ssm-vacuno-contra-la-rabia-a-mas-de-391-mil-mascotas/,
+16,,,2023,jurisdicción sanitaria,vacunacion_antirrabica,canina_y_felina,dosis,55903,efectuado,https://salud.michoacan.gob.mx/ssm-vacuno-contra-la-rabia-a-mas-de-391-mil-mascotas/,Jurisdicción sanitaria de Uruapan.
+16,,,2023,jurisdicción sanitaria,vacunacion_antirrabica,canina_y_felina,dosis,45037,efectuado,https://salud.michoacan.gob.mx/ssm-vacuno-contra-la-rabia-a-mas-de-391-mil-mascotas/,Jurisdicción sanitaria de Zitácuaro.
+16,,,2023,jurisdicción sanitaria,vacunacion_antirrabica,canina_y_felina,dosis,42446,efectuado,https://salud.michoacan.gob.mx/ssm-vacuno-contra-la-rabia-a-mas-de-391-mil-mascotas/,Jurisdicción sanitaria de Morelia.
+16,,,2023,jurisdicción sanitaria,vacunacion_antirrabica,canina_y_felina,dosis,41583,efectuado,https://salud.michoacan.gob.mx/ssm-vacuno-contra-la-rabia-a-mas-de-391-mil-mascotas/,Jurisdicción sanitaria de Apatzingán.
+16,,,corte al 13 de julio de 2025,estatal,vacunacion_antirrabica,canina_y_felina,dosis,192074,efectuado,https://salud.michoacan.gob.mx/protege-a-tus-mascotas-contra-la-rabia-ssm-aplica-vacunacion-gratuita/,
+16,,,corte al 5 de agosto de 2025,estatal,esterilizacion,canina_y_felina,procedimientos,11279,efectuado,https://salud.michoacan.gob.mx/ssm-ha-esterilizado-mas-de-11-mil-perros-y-gatos-ssm/,

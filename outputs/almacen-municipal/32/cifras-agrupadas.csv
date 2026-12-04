@@ -1,0 +1,5 @@
+cve_ent,cvegeo,municipio,periodo,alcance,servicio,especie,unidad,valor,estado,fuente,nota
+32,,,enero a noviembre de 2024,estatal,esterilizacion,canina,procedimientos,8471,efectuado,https://www.zacatecas.gob.mx/realiza-secretaria-de-salud-casi-13-mil-esterilizaciones-caninas-y-felinas-en-2024/,Balance estatal por especie.
+32,,,enero a noviembre de 2024,estatal,esterilizacion,felina,procedimientos,4410,efectuado,https://www.zacatecas.gob.mx/realiza-secretaria-de-salud-casi-13-mil-esterilizaciones-caninas-y-felinas-en-2024/,Balance estatal por especie.
+32,,,2022,estatal,vacunacion_antirrabica,canina_y_felina,dosis,295393,efectuado,https://www.zacatecas.gob.mx/conmemora-gobierno-de-zacatecas-el-dia-del-veterinario/,Balance estatal sin distribución municipal.
+32,,,2022,estatal,esterilizacion,canina_y_felina,procedimientos,12983,efectuado,https://www.zacatecas.gob.mx/conmemora-gobierno-de-zacatecas-el-dia-del-veterinario/,Balance estatal sin distribución municipal.

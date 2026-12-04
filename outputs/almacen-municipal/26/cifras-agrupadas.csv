@@ -1,0 +1,4 @@
+cve_ent,cvegeo,municipio,periodo,alcance,servicio,especie,unidad,valor,estado,fuente,nota
+26,26030,Hermosillo,corte del tercer informe de 2024,municipal,esterilizacion,canina_y_felina,procedimientos,7395,efectuado,https://www.hermosillo.gob.mx/descargas/tercer-informe-2024.pdf#page=64,Acciones en colaboración con el estado que pueden estar incluidas en el acumulado.
+26,26042,Navojoa,20 de julio al 21 de agosto de 2026,jornadas municipales,esterilizacion,canina_y_felina,procedimientos,711,efectuado,https://diariodelyaqui.mx/sonora/navojoa-realiza-mas-de-700-esterilizaciones-en-un-mes/142266,Suma de las cinco semanas ya incluidas en el archivo principal.
+26,,,2025,estatal,esterilizacion,canina_y_felina,procedimientos,7130,efectuado,https://salud.sonora.gob.mx/media/attachments/2026/03/17/informe-anual-de-resultados-2025-del-programa-institucional.pdf#page=32,Resultado del programa estatal publicado en informe anual.

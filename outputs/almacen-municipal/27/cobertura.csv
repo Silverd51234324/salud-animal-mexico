@@ -1,0 +1,18 @@
+cvegeo,municipio,registros_vacunacion,registros_esterilizacion,estado,fuente_de_revision
+27001,Balancán,0,0,sin_registro_verificado,
+27002,Cárdenas,0,0,sin_registro_verificado,
+27003,Centla,0,0,sin_registro_verificado,
+27004,Centro,2,2,con_registro,https://tabasco.gob.mx/sites/default/files/users/userssaludtabasco/VACUNACI%C3%93N%20ANTIRR%C3%81BICA%20CANINA%20Y%20FELINA.pdf#page=1 | https://diarioavancetabasco.com/?p=508539
+27005,Comalcalco,0,0,sin_registro_verificado,
+27006,Cunduacán,0,0,sin_registro_verificado,
+27007,Emiliano Zapata,0,4,con_registro,https://www.emilianoz.gob.mx/contenidos/emilianoz/docs/68_segundo-informe-de-resultados-bueno-pdf-2023-6-26-201734_241129161408.pdf#page=33
+27008,Huimanguillo,0,0,sin_registro_verificado,
+27009,Jalapa,0,0,sin_registro_verificado,
+27010,Jalpa de Méndez,0,0,sin_registro_verificado,
+27011,Jonuta,0,0,sin_registro_verificado,
+27012,Macuspana,0,0,sin_registro_verificado,
+27013,Nacajuca,0,0,sin_registro_verificado,
+27014,Paraíso,0,0,sin_registro_verificado,
+27015,Tacotalpa,0,0,sin_registro_verificado,
+27016,Teapa,0,0,sin_registro_verificado,
+27017,Tenosique,0,0,sin_registro_verificado,

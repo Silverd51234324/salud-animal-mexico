@@ -1,0 +1,38 @@
+{
+  "entrenamiento": 2018,
+  "evaluacion_temporal": 2019,
+  "variables": [
+    "indicador_vacunacion_reportado",
+    "indicador_esterilizacion_reportado"
+  ],
+  "referencia_grupos": 2,
+  "variantes": [
+    {
+      "grupos": 2,
+      "particiones_validas": 24,
+      "silueta_media_2018": 0.5032174135857778,
+      "ari_estabilidad_2018": 0.9318473111582455
+    },
+    {
+      "grupos": 3,
+      "particiones_validas": 21,
+      "silueta_media_2018": 0.4620662465962307,
+      "ari_estabilidad_2018": 0.8791996924671271
+    },
+    {
+      "grupos": 4,
+      "particiones_validas": 20,
+      "silueta_media_2018": 0.43336209207806375,
+      "ari_estabilidad_2018": 0.8002002670928275
+    }
+  ],
+  "seleccion": {
+    "grupos": 2,
+    "particiones_validas": 24,
+    "silueta_media_2018": 0.5032174135857778,
+    "ari_estabilidad_2018": 0.9318473111582455
+  },
+  "silueta_2019": 0.514143758642485,
+  "davies_bouldin_2019": 0.7538230121598314,
+  "ari_perfiles_2018_2019": 1.0
+}

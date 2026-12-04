@@ -1,0 +1,5 @@
+cve_ent,cvegeo,municipio,periodo,alcance,servicio,especie,unidad,valor,estado,fuente,nota
+23,23005,Benito Juárez,enero de 2024,municipal,vacunacion_antirrabica,canina_y_felina,animales vacunados,342,efectuado,https://transparencia.cancun.gob.mx/uploads/24/27/Reporte%20Jurisdiccion%20Sanitaria%20Vacunas%20Enero-Marzo.pdf#page=2,Encabezado de 342 frente a 327 en los renglones visibles.
+23,,,corte del segundo informe estatal de 2024,estatal,esterilizacion,canina_y_felina,procedimientos,5794,efectuado,https://sefiplan.qroo.gob.mx/coplade/subidos/informes_2022_2027/2DO_Informe_Ejecutivo.pdf#page=31,Cifra estatal sin asignación municipal.
+23,,,corte del segundo informe estatal de 2024,estatal,vacunacion_antirrabica,canina_y_felina,dosis,221430,efectuado,https://sefiplan.qroo.gob.mx/coplade/subidos/informes_2022_2027/2DO_Informe_Ejecutivo.pdf#page=31,Cifra estatal sin asignación municipal.
+23,,,enero a octubre de 2021,estatal,vacunacion_antirrabica,canina_y_felina,dosis,36899,efectuado,https://cgc.qroo.gob.mx/en-quintana-roo-no-se-han-presentado-casos-de-rabia-transmitida-a-humanos-por-mordedura-de-perro-desde-hace-40-anos/,Cifra estatal.
