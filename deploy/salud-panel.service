@@ -1,0 +1,17 @@
+[Unit]
+Description=Salud Animal México - Streamlit
+After=salud-api.service
+Wants=salud-api.service
+
+[Service]
+# Streamlit consulta FastAPI por la interfaz local de la instancia.
+User=salud
+WorkingDirectory=/opt/salud-animal-mexico
+Environment=API_URL=http://127.0.0.1:8000
+ExecStart=/opt/salud-animal-mexico/.venv/bin/python -m streamlit run panel_nacional.py --server.address 127.0.0.1 --server.port 8501 --server.headless true
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

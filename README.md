@@ -47,3 +47,5 @@ Invoke-RestMethod 'http://127.0.0.1:8501/_stcore/health'
 ```
 
 La API debe indicar estado operativo, el mapa debe devolver 32 entidades y la consulta de Puebla debe devolver registros. Streamlit debe responder `ok`. En el navegador, selecciona un año y una especie, cambia la entidad y descarga el CSV desde la tabla de registros.
+
+El [manual de despliegue](deploy/README.md) documenta el almacén S3, PostgreSQL, los servicios persistentes y las pruebas de la demo en EC2.

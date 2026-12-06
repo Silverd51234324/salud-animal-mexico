@@ -1,0 +1,17 @@
+[Unit]
+Description=Salud Animal México - FastAPI
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+# systemd carga la conexión a PostgreSQL desde un archivo protegido.
+User=salud
+WorkingDirectory=/opt/salud-animal-mexico
+EnvironmentFile=/etc/salud-animal-mexico/runtime.env
+ExecStart=/opt/salud-animal-mexico/.venv/bin/python -m uvicorn api_nacional:app --host 127.0.0.1 --port 8000 --root-path /api
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
