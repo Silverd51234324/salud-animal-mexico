@@ -43,6 +43,19 @@ def api(path, **params):
         st.stop()
 
 
+def table_style(frame, highlighted_entity=None):
+    """Aplica una paleta legible sin perder los controles de la tabla."""
+    def row_style(row):
+        if highlighted_entity is not None and row["Entidad"] == highlighted_entity:
+            style = "background-color:#e9d8b6;color:#17283e;font-weight:bold"
+        else:
+            shade = "#fffaf2" if row.name % 2 == 0 else "#f0e9de"
+            style = f"background-color:{shade};color:#17283e"
+        return [style] * len(row)
+
+    return frame.reset_index(drop=True).style.apply(row_style, axis=1)
+
+
 def table(rows, key):
     """Muestra las filas filtradas y genera un CSV con las mismas columnas."""
     if not rows:
@@ -58,9 +71,15 @@ def table(rows, key):
     visible["estado"] = visible.estado.map(lambda item: STATUS.get(item, item))
     visible["alcance"] = visible.alcance.str.replace("_", " ", regex=False)
     visible.columns = ["Entidad", "Municipio", "Periodo publicado", "Especie", "Cantidad", "Unidad", "Precisión", "Alcance", "Fuente", "Nota"]
-    st.dataframe(visible, hide_index=True, column_config={
-        "Fuente": st.column_config.LinkColumn("Fuente", display_text="Abrir fuente"),
-        "Cantidad": st.column_config.NumberColumn(format="localized"),
+    st.caption(f"{len(visible):,} registros publicados en el filtro")
+    st.dataframe(table_style(visible), hide_index=True, width="stretch", row_height=38, column_config={
+        "Entidad": st.column_config.TextColumn(width=145),
+        "Municipio": st.column_config.TextColumn(width=185),
+        "Periodo publicado": st.column_config.TextColumn(width=255),
+        "Especie": st.column_config.TextColumn(width=125),
+        "Fuente": st.column_config.LinkColumn("Fuente", display_text="Abrir fuente", width=130),
+        "Cantidad": st.column_config.NumberColumn(format="localized", width=100),
+        "Nota": st.column_config.TextColumn(width=390),
     })
     st.download_button("Descargar registros CSV", visible.to_csv(index=False).encode("utf-8-sig"),
                        "registros-filtrados.csv", "text/csv", key=key)
@@ -80,6 +99,7 @@ st.set_page_config(page_title="Salud Animal México", layout="wide")
 st.markdown("""
 <style>
 .stApp, [data-testid="stHeader"] {background:#111e30;color:#f8f2e7;}
+[data-testid="stAppDeployButton"] {display:none;}
 [data-testid="stSidebar"] {background:#192a40;border-right:1px solid #34465c;}
 [data-testid="stAppViewContainer"] .block-container {max-width:1560px;padding-top:2.8rem;}
 [data-testid="stWidgetLabel"] p, [data-testid="stRadio"] label p,
@@ -88,6 +108,7 @@ st.markdown("""
 [class*="st-key-report_"] {
     background:#faf6ee;color:#132237;border:1px solid #e5d8c5;border-radius:16px;padding:1rem;
 }
+[data-testid="stDataFrame"] {border:1px solid #526b85;border-radius:10px;overflow:hidden;}
 .report-card h3 {font-family:Georgia,serif;color:#132237;font-size:1.36rem;margin:0;padding:0;}
 .report-card p {color:#43536a;margin:.2rem 0 0;font-size:.87rem;}
 .hero {background:linear-gradient(110deg,#203650,#17263a);padding:1.25rem 1.6rem;
@@ -99,14 +120,73 @@ st.markdown("""
 .stat span {display:block;font-weight:600;font-size:.89rem;}
 .stat strong {font:700 2rem Georgia,serif;display:block;margin-top:.2rem;}
 .sidebar-brand {font:700 1.55rem Georgia,serif;color:#f2d9ac;margin-bottom:1.2rem;}
+[data-testid="stSidebar"] .stButton > button {
+    justify-content:flex-start;gap:.65rem;min-height:44px;padding:.45rem .65rem;
+    border:1px solid transparent;border-radius:12px;background:transparent;color:#e4edf7;
+}
+[data-testid="stSidebar"] .stButton > button:hover {background:#263b53;color:#fff;}
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] {
+    background:#30465f;border-color:#526b85;color:#fff1d8;
+}
+[data-testid="stSidebar"] .stButton > button:focus-visible {
+    outline:2px solid #f2d9ac;outline-offset:2px;
+}
 </style>
 """, unsafe_allow_html=True)
 st.sidebar.markdown('<div class="sidebar-brand">Salud Animal México</div>', unsafe_allow_html=True)
-view = st.sidebar.radio("Vista", ["Dashboard", "Comparar entidades", "Metodología y fuentes"])
+# Cada botón conserva la vista seleccionada durante las siguientes interacciones.
+if "active_view" not in st.session_state:
+    st.session_state.active_view = "Dashboard"
+
+
+def select_view(view_name):
+    st.session_state.active_view = view_name
+
+
+for label, icon in (
+    ("Dashboard", ":material/dashboard:"),
+    ("Comparar entidades", ":material/compare_arrows:"),
+    ("Perfiles del modelo", ":material/insights:"),
+    ("Metodología y fuentes", ":material/menu_book:"),
+):
+    active = label == st.session_state.active_view
+    st.sidebar.button(
+        label, icon=icon, width="stretch", type="primary" if active else "secondary",
+        key=f"navigation_{label}", on_click=select_view, args=(label,),
+    )
+
+view = st.session_state.active_view
 st.markdown("""
 <div class="hero"><h1>Esterilización y vacunación en México</h1>
 <p>Registros públicos sobre campañas de perros y gatos</p></div>
 """, unsafe_allow_html=True)
+
+if view == "Perfiles del modelo":
+    st.header("Perfiles del modelo")
+    st.write(
+        "K-means agrupa entidades con puntajes históricos similares de vacunación y esterilización. "
+        "Se entrenó con el cierre de 2018 y se evaluó con el de 2019."
+    )
+    # El catálogo incluye los puntajes publicados y el perfil asignado por la API.
+    entities = {
+        item["cve_ent"]: item for item in api("/entidades", servicio=SERVICES["Vacunación antirrábica"])
+    }
+    state_column, year_column = st.columns(2)
+    key = state_column.selectbox("Entidad", list(entities), index=list(entities).index("21"),
+                                 format_func=lambda value: entities[value]["entidad"])
+    records = {row["anio"]: row for row in entities[key]["indicadores"]}
+    year = year_column.selectbox("Año del cierre federal", sorted(records, reverse=True))
+    record = records[year]
+    profile, vaccine, sterilization = st.columns(3)
+    profile.metric("Perfil asignado por K-means", f'Grupo {record["perfil"]}')
+    vaccine.metric("Puntaje publicado de vacunación", f'{record["indicador_vacunacion_reportado"]:g}')
+    sterilization.metric("Puntaje publicado de esterilización", f'{record["indicador_esterilizacion_reportado"]:g}')
+    st.caption(
+        "El número de grupo identifica un perfil de desempeño histórico. Los dos puntajes provienen "
+        "del cierre federal. Para pronosticar necesidades se requerirían datos de actividad y población objetivo comparables."
+    )
+    st.link_button("Consultar fuente del cierre federal", record["fuente"])
+    st.stop()
 
 if view == "Metodología y fuentes":
     # Esta vista reúne las métricas históricas y las fuentes de alcance nacional.
@@ -123,6 +203,15 @@ if view == "Metodología y fuentes":
         st.metric("Silueta · evaluación 2019", f'{metrics["silueta_2019"]:.3f}')
     st.dataframe(pd.DataFrame(metrics["variantes"]), hide_index=True)
     st.markdown("[Marco Geoestadístico de INEGI](https://www.inegi.org.mx/servicios/catalogounico/) · [Boletín federal de 2019](https://epidemiologia.salud.gob.mx/gobmx/salud/documentos/bol_camexc/2019/BOLETIN%20CIERRE2019.pdf#page=130)")
+    st.subheader("Apoyo de ChatGPT en la búsqueda municipal")
+    st.markdown(
+        "Debido a la disponibilidad limitada y dispersa de información municipal, se utilizó "
+        "ChatGPT como herramienta de apoyo para buscar, municipio por municipio, fechas y "
+        "registros adicionales de vacunación antirrábica y esterilización. "
+        "Los registros incorporados conservan el enlace a la publicación original que respalda "
+        "cada dato. Cuando la fuente no permite identificar el año, el periodo se mantiene sin "
+        "un año de referencia."
+    )
     st.subheader("Registros de alcance nacional")
     table(api("/registros-nacionales"), "nacional")
     st.stop()
@@ -174,13 +263,29 @@ frame = pd.DataFrame([{
     "clave": key, "Entidad": label,
     "Registros": sum(row["cve_ent"] == key for row in rows),
 } for key, label in names.items()])
-# Estos totales cuentan filas publicadas y claves únicas, con independencia de la unidad de cada fila.
-stats = [
-    ("Registros de esterilización", len(filtered["Esterilización"])),
-    ("Registros de vacunación", len(filtered["Vacunación antirrábica"])),
-    ("Entidades con registros del servicio", int(frame.Registros.gt(0).sum())),
-    ("Municipios con registros del servicio", len({row["cvegeo"] for row in rows if row.get("cvegeo")})),
-]
+if view == "Dashboard":
+    key = st.selectbox("Entidad para destacar y consultar", list(names), index=list(names).index("21"), format_func=names.get)
+    # El detalle comparte los filtros del mapa y añade la clave de la entidad seleccionada.
+    state_records = {
+        label: [row for row in records if row["cve_ent"] == key]
+        for label, records in filtered.items()
+    }
+    selected = state_records[service]
+    st.subheader(f"Registros de {names[key]}")
+    stats = [
+        ("Registros de esterilización", len(state_records["Esterilización"])),
+        ("Registros de vacunación", len(state_records["Vacunación antirrábica"])),
+        ("Años identificados del servicio", len({row["anio_referencia"] for row in selected if row["anio_referencia"]})),
+        ("Municipios con registros del servicio", len({row["cvegeo"] for row in selected if row.get("cvegeo")})),
+    ]
+else:
+    st.subheader("Resumen nacional")
+    stats = [
+        ("Registros de esterilización", len(filtered["Esterilización"])),
+        ("Registros de vacunación", len(filtered["Vacunación antirrábica"])),
+        ("Entidades con registros del servicio", int(frame.Registros.gt(0).sum())),
+        ("Municipios con registros del servicio", len({row["cvegeo"] for row in rows if row.get("cvegeo")})),
+    ]
 for column, (label, value) in zip(st.columns(4), stats):
     column.markdown(f'<div class="stat"><span>{label}</span><strong>{value:,}</strong></div>',
                     unsafe_allow_html=True)
@@ -197,13 +302,11 @@ if view == "Comparar entidades":
         st.info("Selecciona entidades para comparar.")
     st.stop()
 
-key = st.selectbox("Entidad para destacar y consultar", list(names), index=list(names).index("21"), format_func=names.get)
-selected = [row for row in rows if row["cve_ent"] == key]
 map_column, trend_column, species_column = st.columns([1.3, 1.15, .9])
 with map_column.container(key="report_map"):
     # Cada capa del mapa representa ausencia de registros, cantidad registrada o selección.
     # La clave de INEGI relaciona cada polígono con su fila en el catálogo.
-    title("Registros por entidad", "Gris · sin registro. Dorado · entidad seleccionada.")
+    title("Mapa nacional de registros", "Gris · sin registro. Dorado · entidad seleccionada.")
     geography = api("/mapa")
     fig = go.Figure()
     for subset, scale, limits, border in [
@@ -222,10 +325,10 @@ with map_column.container(key="report_map"):
 
 with trend_column.container(key="report_trend"):
     # Agrupa filas por año de referencia y servicio para mostrar disponibilidad histórica.
-    title("Registros por año", "Ambos servicios · años con registros en el filtro")
+    title("Registros por año", f"{escape(names[key])} · ambos servicios")
     trend = pd.DataFrame([
         {"Año": str(row["anio_referencia"]), "Servicio": label}
-        for label, records in filtered.items() for row in records if row["anio_referencia"]
+        for label, records in state_records.items() for row in records if row["anio_referencia"]
     ], columns=["Año", "Servicio"])
     if trend.empty:
         st.info("No hay registros con año identificable en este filtro.")
@@ -238,8 +341,8 @@ with trend_column.container(key="report_trend"):
 
 with species_column.container(key="report_species"):
     # La dona usa la cantidad de registros como base de cada proporción.
-    title("Especie reportada", "Distribución de registros del servicio seleccionado")
-    species_counts = pd.Series([SPECIES.get(row["especie"], row["especie"]) for row in rows],
+    title("Especie reportada", f"{escape(names[key])} · {service}")
+    species_counts = pd.Series([SPECIES.get(row["especie"], row["especie"]) for row in selected],
                                dtype=str).value_counts().rename_axis("Especie").reset_index(name="Registros")
     if species_counts.empty:
         st.info("No hay registros en este filtro.")
@@ -247,18 +350,22 @@ with species_column.container(key="report_species"):
         fig = px.pie(species_counts, names="Especie", values="Registros", hole=.65,
                      color_discrete_sequence=[BLUE, GOLD, "#85aaca", "#69798f"])
         fig.update_layout(legend=dict(orientation="h"))
-        fig.add_annotation(text=str(len(rows)), x=.5, y=.5, showarrow=False, font_size=21)
+        fig.add_annotation(text=str(len(selected)), x=.5, y=.5, showarrow=False, font_size=21)
         overview_chart(fig)
 
 ranking_column, summary_column = st.columns([1, 1])
 with ranking_column.container(key="report_ranking"):
-    title("Entidades con más registros", "Servicio y periodo seleccionados")
+    title("Comparativo nacional", "Entidades con más registros del servicio y periodo seleccionados")
     ranking = frame.loc[frame.Registros.gt(0), ["Entidad", "Registros"]].sort_values(
         ["Registros", "Entidad"], ascending=[False, True]).head(8)
     if ranking.empty:
         st.info("No se localizaron registros para este filtro.")
     else:
-        st.dataframe(ranking, hide_index=True)
+        st.dataframe(
+            table_style(ranking, highlighted_entity=names[key]), hide_index=True,
+            width="stretch", row_height=36,
+            column_config={"Registros": st.column_config.NumberColumn(format="localized", width=115)},
+        )
 with summary_column.container(key="report_summary"):
     title(escape(names[key]), "Resumen de la entidad seleccionada")
     municipal = {row["cvegeo"] for row in selected if row.get("cvegeo")}
